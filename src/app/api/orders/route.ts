@@ -49,6 +49,17 @@ interface TxClient {
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
+  try {
+    return await handlePost(request);
+  } catch (err) {
+    // Surface the real backend error as JSON so checkout shows it instead of
+    // a generic network error (first line only; Prisma messages contain no secrets)
+    const message = err instanceof Error ? err.message.split("\n")[0].slice(0, 300) : "Unknown server error";
+    return NextResponse.json({ error: `Order failed on server: ${message}` }, { status: 500 });
+  }
+}
+
+async function handlePost(request: Request): Promise<NextResponse> {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Please login to place an order." }, { status: 401 });
   if (!prisma) return NextResponse.json({ error: "Database is not available. Please try again later." }, { status: 503 });
