@@ -28,9 +28,10 @@ export interface Product {
   isOrganic: boolean;
   badge?: string;
   origin: string;
+  sellerName?: string;
 }
 
 export type OrderStatus = "PENDING" | "CONFIRMED" | "PROCESSING" | "SHIPPED" | "DELIVERED" | "CANCELLED";
-export type UserRole = "CUSTOMER" | "ADMIN";
+export type UserRole = "CUSTOMER" | "SELLER" | "ADMIN" | "SUPER_ADMIN";
 export type CourierProvider = "PATHAO" | "REDX";
 export type ShipmentStatus = "PENDING" | "BOOKED" | "PICKED_UP" | "IN_TRANSIT" | "DELIVERED" | "RETURNED";

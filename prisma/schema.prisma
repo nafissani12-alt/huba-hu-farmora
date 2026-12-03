@@ -11,7 +11,9 @@ datasource db {
 
 enum Role {
   CUSTOMER
+  SELLER
   ADMIN
+  SUPER_ADMIN
 }
 
 enum OrderStatus {
@@ -66,6 +68,7 @@ model User {
   cart     Cart?
   orders   Order[]
   reviews  Review[]
+  products Product[] @relation("SellerProducts")
 
   @@index([role])
 }
@@ -99,6 +102,8 @@ model Product {
   isActive     Boolean  @default(true)
   badge        String?
   origin       String?
+  sellerId     String?  @db.Uuid // null = FARMORA's own product; set = marketplace seller's product
+  seller       User?    @relation("SellerProducts", fields: [sellerId], references: [id])
   categoryId   String
   category     Category @relation(fields: [categoryId], references: [id])
   createdAt    DateTime @default(now())
@@ -109,6 +114,7 @@ model Product {
   reviews    Review[]
 
   @@index([categoryId])
+  @@index([sellerId])
   @@index([isFeatured])
   @@index([isActive])
 }

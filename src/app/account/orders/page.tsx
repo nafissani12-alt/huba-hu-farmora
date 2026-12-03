@@ -58,9 +58,17 @@ async function OrdersContent() {
           <h1 className="text-3xl font-black text-[#0f2e1d]">My Orders</h1>
           <p className="mt-1 text-sm text-neutral-500">{user.name ? `${user.name} • ` : ""}{user.email}</p>
         </div>
-        <form action={logoutAction}>
-          <button className="rounded-full border border-[#e8dcc6] bg-white px-5 py-2.5 text-sm font-semibold hover:bg-[#fdf8ee]">Logout</button>
-        </form>
+        <div className="flex items-center gap-2">
+          {(user.role === "ADMIN" || user.role === "SUPER_ADMIN") && (
+            <Link href="/admin" className="rounded-full bg-[#0f2e1d] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#185632]">Admin Panel</Link>
+          )}
+          {user.role === "SELLER" && (
+            <Link href="/seller" className="rounded-full bg-[#185632] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#0f2e1d]">Seller Panel</Link>
+          )}
+          <form action={logoutAction}>
+            <button className="rounded-full border border-[#e8dcc6] bg-white px-5 py-2.5 text-sm font-semibold hover:bg-[#fdf8ee]">Logout</button>
+          </form>
+        </div>
       </div>
 
       {orders.length === 0 ? (

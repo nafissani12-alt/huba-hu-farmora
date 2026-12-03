@@ -15,9 +15,24 @@ export async function loginAction(_prev: AuthState, formData: FormData): Promise
   if (!email || !password) return { error: "Email and password are required.", message: null };
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword({ email, password });
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) return { error: "Login failed. Check your email and password.", message: null };
-  redirect("/account/orders");
+
+  // Smart redirect: send each role straight to its own home
+  let destination = "/account/orders";
+  if (data.user && prisma) {
+    try {
+      const row = (await prisma.user.findUnique({
+        where: { id: data.user.id },
+        select: { role: true },
+      })) as unknown as { role: string } | null;
+      if (row?.role === "ADMIN" || row?.role === "SUPER_ADMIN") destination = "/admin";
+      else if (row?.role === "SELLER") destination = "/seller";
+    } catch {
+      // Fall through to the customer home
+    }
+  }
+  redirect(destination);
 }
 
 export async function registerAction(_prev: AuthState, formData: FormData): Promise<AuthState> {

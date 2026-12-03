@@ -33,6 +33,7 @@ interface DbProduct {
   badge: string | null;
   origin: string | null;
   category: { slug: string; name: string };
+  seller: { name: string | null } | null;
   reviews: { rating: number }[];
 }
 
@@ -71,6 +72,7 @@ function mapProduct(p: DbProduct): Product {
     isOrganic: p.isOrganic,
     badge: p.badge ?? undefined,
     origin: p.origin ?? "Bangladesh",
+    sellerName: p.seller?.name ?? undefined,
   };
 }
 
@@ -98,7 +100,7 @@ export async function getProducts(): Promise<Product[]> {
   try {
     const rows = (await prisma.product.findMany({
       where: { isActive: true },
-      include: { category: true, reviews: { select: { rating: true } } },
+      include: { category: true, reviews: { select: { rating: true } }, seller: { select: { name: true } } },
       orderBy: { createdAt: "asc" },
     })) as unknown as DbProduct[];
     if (rows.length === 0) return fallbackProducts;
@@ -115,7 +117,7 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
   try {
     const row = (await prisma.product.findUnique({
       where: { slug },
-      include: { category: true, reviews: { select: { rating: true } } },
+      include: { category: true, reviews: { select: { rating: true } }, seller: { select: { name: true } } },
     })) as unknown as DbProduct | null;
     if (row) return mapProduct(row);
   } catch {

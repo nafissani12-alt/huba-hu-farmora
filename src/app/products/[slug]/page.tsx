@@ -44,6 +44,7 @@ async function ProductDetailsContent({ params }: Props) {
 
         <div>
           <p className="text-sm font-bold uppercase tracking-wide text-[#d97706]">{product.categoryName} • {product.origin}</p>
+          <p className="mt-1 text-sm text-neutral-500">Sold by: <strong className="text-[#185632]">{product.sellerName ?? "FARMORA"}</strong></p>
           <h1 className="mt-2 text-3xl font-black text-[#0f2e1d] sm:text-4xl">{product.name}</h1>
           <p className="mt-1 text-lg text-neutral-500">{product.nameBn} • {product.unit}</p>
           <div className="mt-3 flex items-center gap-1.5">
