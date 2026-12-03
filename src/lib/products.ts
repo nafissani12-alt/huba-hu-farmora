@@ -79,11 +79,11 @@ export async function getCategories(): Promise<Category[]> {
   cacheLife("minutes");
   if (!prisma) return fallbackCategories;
   try {
-    const rows = await prisma.category.findMany({
+    const rows = (await prisma.category.findMany({
       where: { isActive: true },
       include: { _count: { select: { products: true } } },
       orderBy: { createdAt: "asc" },
-    });
+    })) as unknown as DbCategory[];
     if (rows.length === 0) return fallbackCategories;
     return rows.map(mapCategory);
   } catch {
@@ -96,11 +96,11 @@ export async function getProducts(): Promise<Product[]> {
   cacheLife("minutes");
   if (!prisma) return fallbackProducts;
   try {
-    const rows = await prisma.product.findMany({
+    const rows = (await prisma.product.findMany({
       where: { isActive: true },
       include: { category: true, reviews: { select: { rating: true } } },
       orderBy: { createdAt: "asc" },
-    });
+    })) as unknown as DbProduct[];
     if (rows.length === 0) return fallbackProducts;
     return rows.map(mapProduct);
   } catch {
@@ -113,10 +113,10 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
   cacheLife("minutes");
   if (!prisma) return fallbackProducts.find((p) => p.slug === slug) ?? null;
   try {
-    const row = await prisma.product.findUnique({
+    const row = (await prisma.product.findUnique({
       where: { slug },
       include: { category: true, reviews: { select: { rating: true } } },
-    });
+    })) as unknown as DbProduct | null;
     if (row) return mapProduct(row);
   } catch {
     // fall through to static data

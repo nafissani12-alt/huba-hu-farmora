@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -13,6 +14,7 @@ export default function CheckoutPage() {
 }
 
 async function CheckoutContent() {
+  await connection();
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 

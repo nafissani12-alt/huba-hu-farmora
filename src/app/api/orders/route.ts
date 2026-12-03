@@ -92,11 +92,13 @@ export async function POST(request: Request): Promise<NextResponse> {
   const count = await prisma.order.count();
   const orderNumber = `FRM-${new Date().getFullYear()}-${String(count + 1).padStart(4, "0")}`;
 
-  const runTransaction = prisma.$transaction as unknown as (
-    fn: (tx: TxClient) => Promise<CreatedOrder>
-  ) => Promise<CreatedOrder>;
-
-  const order = await runTransaction(async (tx) => {
+  // Interactive transaction, called as a method on the client instance
+  // (extracting $transaction into a variable loses its engine reference
+  // and crashes at runtime with an "_engineConfig" error). The callback
+  // is passed as `never` because the generated client's generic
+  // $transaction signature rejects a locally-typed tx parameter; inside
+  // the callback, tx is used through the TxClient interface above.
+  const createOrder = async (tx: TxClient): Promise<CreatedOrder> => {
     const created = await tx.order.create({
       data: {
         orderNumber,
@@ -126,7 +128,9 @@ export async function POST(request: Request): Promise<NextResponse> {
       });
     }
     return created;
-  });
+  };
+
+  const order = (await prisma.$transaction(createOrder as never)) as unknown as CreatedOrder;
 
   return NextResponse.json({ orderNumber: order.orderNumber, total: order.total });
 }

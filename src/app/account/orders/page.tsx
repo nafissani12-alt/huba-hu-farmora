@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
@@ -24,6 +25,7 @@ export default function OrdersPage() {
 }
 
 async function OrdersContent() {
+  await connection();
   const user = await getCurrentUser();
   if (!user) redirect("/login");
 
@@ -39,11 +41,11 @@ async function OrdersContent() {
 
   if (prisma) {
     try {
-      orders = await prisma.order.findMany({
+      orders = (await prisma.order.findMany({
         where: { userId: user.id },
         include: { items: true, shipment: true },
         orderBy: { createdAt: "desc" },
-      });
+      })) as unknown as typeof orders;
     } catch {
       orders = [];
     }
