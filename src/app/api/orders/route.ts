@@ -54,7 +54,8 @@ export async function POST(request: Request): Promise<NextResponse> {
   } catch (err) {
     // Surface the real backend error as JSON so checkout shows it instead of
     // a generic network error (first line only; Prisma messages contain no secrets)
-    const message = err instanceof Error ? err.message.split("\n")[0].slice(0, 300) : "Unknown server error";
+    const raw = err instanceof Error ? err.message : String(err);
+    const message = raw.split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 3).join(" | ").slice(0, 400) || "Empty error message";
     return NextResponse.json({ error: `Order failed on server: ${message}` }, { status: 500 });
   }
 }
