@@ -19,7 +19,7 @@ export default function Navbar() {
     <header className="sticky top-0 z-50 shadow-sm">
       <div className="bg-[#0f2e1d] text-white text-xs sm:text-sm">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2">
-          <p className="flex items-center gap-1.5"><Phone className="h-3.5 w-3.5" /> Hotline: 09612-345678 | Cash on Delivery Nationwide</p>
+          <p className="flex items-center gap-1.5"><Phone className="h-3.5 w-3.5" /> Hotline: 01540-405376 | Cash on Delivery Nationwide</p>
           <p className="hidden md:block">Free delivery inside Dhaka on orders over ৳1000</p>
         </div>
       </div>
