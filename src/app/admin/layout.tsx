@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 import Link from "next/link";
-import { LayoutDashboard, Package, FolderTree, ShoppingBag, Users } from "lucide-react";
+import { LayoutDashboard, Package, FolderTree, ShoppingBag, Users, Wallet } from "lucide-react";
 import { requireAdmin } from "@/lib/admin";
 import type { ReactNode } from "react";
 
@@ -11,6 +11,7 @@ const NAV = [
   { href: "/admin/products", label: "Products", icon: Package },
   { href: "/admin/categories", label: "Categories", icon: FolderTree },
   { href: "/admin/customers", label: "Customers", icon: Users },
+  { href: "/admin/accounts", label: "Accounts (P&L)", icon: Wallet },
 ];
 
 export default function AdminLayout({ children }: { children: ReactNode }) {

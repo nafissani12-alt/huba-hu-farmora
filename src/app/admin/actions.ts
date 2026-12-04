@@ -201,3 +201,42 @@ export async function saveShipmentAction(formData: FormData): Promise<void> {
   revalidatePath("/account/orders");
   redirect(`/admin/orders/${orderId}`);
 }
+
+// ---------- Expenses (Accounts / Profit & Loss) ----------
+
+const EXPENSE_CATEGORIES = ["PRODUCT_PURCHASE", "COURIER", "PACKAGING", "MARKETING", "SALARY", "RENT", "UTILITY", "OTHER"] as const;
+
+export async function createExpenseAction(formData: FormData): Promise<void> {
+  const admin = await requireAdmin();
+  if (!prisma) throw new Error("Database unavailable");
+  const title = str(formData, "title");
+  const amount = num(formData, "amount");
+  if (title.length < 2) throw new Error("Expense title is required");
+  if (amount <= 0) throw new Error("Amount must be greater than 0");
+  const categoryRaw = str(formData, "category");
+  const category = (EXPENSE_CATEGORIES as readonly string[]).includes(categoryRaw) ? categoryRaw : "OTHER";
+  const dateRaw = str(formData, "expenseDate");
+  const parsedDate = dateRaw ? new Date(`${dateRaw}T12:00:00`) : new Date();
+  await prisma.expense.create({
+    data: {
+      title,
+      category: category as never,
+      amount,
+      note: str(formData, "note") || null,
+      expenseDate: Number.isNaN(parsedDate.getTime()) ? new Date() : parsedDate,
+      createdById: admin.id,
+    },
+  });
+  revalidatePath("/admin/accounts");
+  redirect("/admin/accounts");
+}
+
+export async function deleteExpenseAction(formData: FormData): Promise<void> {
+  await requireAdmin();
+  if (!prisma) throw new Error("Database unavailable");
+  const id = str(formData, "id");
+  if (!id) throw new Error("Invalid expense");
+  await prisma.expense.delete({ where: { id } });
+  revalidatePath("/admin/accounts");
+  redirect("/admin/accounts");
+}

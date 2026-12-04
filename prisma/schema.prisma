@@ -70,6 +70,7 @@ model User {
   orders   Order[]
   reviews  Review[]
   products Product[] @relation("SellerProducts")
+  expenses Expense[] @relation("ExpenseCreator")
 
   @@index([role])
 }
@@ -217,4 +218,32 @@ model Shipment {
 
   @@index([provider])
   @@index([status])
+}
+
+// Business expenses for Profit & Loss (Accounts module)
+enum ExpenseCategory {
+  PRODUCT_PURCHASE
+  COURIER
+  PACKAGING
+  MARKETING
+  SALARY
+  RENT
+  UTILITY
+  OTHER
+}
+
+model Expense {
+  id          String          @id @default(cuid())
+  title       String
+  category    ExpenseCategory @default(OTHER)
+  amount      Int // BDT
+  note        String?
+  expenseDate DateTime        @default(now())
+  createdById String?         @db.Uuid
+  createdBy   User?           @relation("ExpenseCreator", fields: [createdById], references: [id], onDelete: SetNull)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@index([expenseDate])
+  @@index([category])
 }
