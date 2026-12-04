@@ -22,6 +22,7 @@ export default function LoginPage() {
           <div>
             <label htmlFor="password" className="text-sm font-semibold">Password</label>
             <input id="password" name="password" type="password" required autoComplete="current-password" className="mt-1 w-full rounded-xl border border-[#e8dcc6] px-4 py-2.5 text-sm outline-none focus:border-[#185632] focus:ring-2 focus:ring-[#185632]/20" />
+            <p className="mt-1.5 text-right text-sm"><Link href="/forgot-password" className="font-semibold text-[#185632]">Forgot password?</Link></p>
           </div>
           {state.error && <p role="alert" className="rounded-xl bg-red-50 px-4 py-2.5 text-sm font-medium text-red-700">{state.error}</p>}
           <button disabled={pending} className="w-full rounded-full bg-[#185632] py-3 font-bold text-white hover:bg-[#0f2e1d] disabled:bg-neutral-300">
