@@ -4,7 +4,7 @@ import { formatBDT } from "@/data/products";
 import { toggleProductActiveAction } from "../actions";
 
 interface ProductRow {
-  id: string; name: string; price: number; stock: number; isActive: boolean; isFeatured: boolean;
+  id: string; name: string; price: number; costPrice: number | null; stock: number; isActive: boolean; isFeatured: boolean;
   category: { name: string };
   seller: { name: string | null; email: string } | null;
 }
@@ -26,7 +26,7 @@ export default async function AdminProductsPage() {
       <div className="mt-5 overflow-x-auto rounded-3xl border border-[#e8dcc6] bg-white">
         <table className="w-full min-w-[640px] text-left text-sm">
           <thead><tr className="border-b border-[#f5ecd7] text-xs uppercase tracking-wide text-neutral-500">
-            <th className="px-4 py-3">Product</th><th className="px-4 py-3">Seller</th><th className="px-4 py-3">Category</th><th className="px-4 py-3">Price</th><th className="px-4 py-3">Stock</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Actions</th>
+            <th className="px-4 py-3">Product</th><th className="px-4 py-3">Seller</th><th className="px-4 py-3">Category</th><th className="px-4 py-3">Buy Price</th><th className="px-4 py-3">Sell Price</th><th className="px-4 py-3">Margin</th><th className="px-4 py-3">Stock</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">Actions</th>
           </tr></thead>
           <tbody>
             {products.map((p) => (
@@ -34,7 +34,9 @@ export default async function AdminProductsPage() {
                 <td className="px-4 py-3 font-semibold">{p.name}{p.isFeatured && <span className="ml-2 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-800">Featured</span>}</td>
                 <td className="px-4 py-3">{p.seller ? <span className="rounded-full bg-[#fdf8ee] px-2.5 py-0.5 text-xs font-bold text-[#8a6d1d]">{p.seller.name ?? p.seller.email}</span> : <span className="rounded-full bg-[#f0f7f2] px-2.5 py-0.5 text-xs font-bold text-[#185632]">FARMORA</span>}</td>
                 <td className="px-4 py-3 text-neutral-500">{p.category.name}</td>
+                <td className="px-4 py-3">{p.costPrice !== null ? formatBDT(p.costPrice) : <span className="text-neutral-400">—</span>}</td>
                 <td className="px-4 py-3 font-semibold">{formatBDT(p.price)}</td>
+                <td className="px-4 py-3">{p.costPrice !== null ? <span className="font-semibold text-[#185632]">{formatBDT(p.price - p.costPrice)} <span className="text-xs text-neutral-400">({p.price > 0 ? Math.round(((p.price - p.costPrice) / p.price) * 100) : 0}%)</span></span> : <span className="text-neutral-400">—</span>}</td>
                 <td className="px-4 py-3">{p.stock}</td>
                 <td className="px-4 py-3"><span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${p.isActive ? "bg-green-100 text-green-800" : "bg-neutral-200 text-neutral-600"}`}>{p.isActive ? "Active" : "Hidden"}</span></td>
                 <td className="px-4 py-3">
@@ -48,7 +50,7 @@ export default async function AdminProductsPage() {
                 </td>
               </tr>
             ))}
-            {products.length === 0 && <tr><td colSpan={7} className="px-4 py-8 text-center text-neutral-500">No products found.</td></tr>}
+            {products.length === 0 && <tr><td colSpan={9} className="px-4 py-8 text-center text-neutral-500">No products found.</td></tr>}
           </tbody>
         </table>
       </div>

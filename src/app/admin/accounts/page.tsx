@@ -7,15 +7,19 @@ import { createExpenseAction, deleteExpenseAction } from "../actions";
 
 interface Props { searchParams: Promise<{ period?: string }> }
 
-interface OrderRow { total: number; createdAt: Date }
+interface OrderRow { id: string; total: number; createdAt: Date }
+interface ItemRow { orderId: string; productId: string | null; quantity: number }
+interface ProductCostRow { id: string; costPrice: number | null }
 interface ExpenseRow {
   id: string; title: string; category: string; amount: number;
   note: string | null; expenseDate: Date; createdAt: Date;
 }
 
-// The Expense model is new; access it through a locally-typed delegate so the
-// page type-checks even before `prisma generate` runs on the dev machine.
+// The Expense model and Product.costPrice are new; access them through
+// locally-typed delegates so the page type-checks even before
+// `prisma generate` runs on the dev machine.
 type ExpenseDelegate = { findMany: (args?: unknown) => Promise<ExpenseRow[]> };
+type ProductDelegate = { findMany: (args?: unknown) => Promise<ProductCostRow[]> };
 
 const CATEGORIES: { value: string; label: string }[] = [
   { value: "PRODUCT_PURCHASE", label: "Product Purchase" },
@@ -53,15 +57,39 @@ async function AccountsContent({ searchParams }: Props) {
 
   let orders: OrderRow[] = [];
   let expenses: ExpenseRow[] = [];
+  let items: ItemRow[] = [];
+  let costMap = new Map<string, number | null>();
   if (prisma) {
     try {
       orders = (await prisma.order.findMany({
         where: { status: { not: "CANCELLED" } },
-        select: { total: true, createdAt: true },
+        select: { id: true, total: true, createdAt: true },
       })) as unknown as OrderRow[];
       const expenseDb = (prisma as unknown as { expense: ExpenseDelegate }).expense;
       expenses = await expenseDb.findMany({ orderBy: { expenseDate: "desc" } });
-    } catch { orders = []; expenses = []; }
+      if (orders.length > 0) {
+        items = (await prisma.orderItem.findMany({
+          where: { orderId: { in: orders.map((o) => o.id) } },
+          select: { orderId: true, productId: true, quantity: true },
+        })) as unknown as ItemRow[];
+        const productDb = (prisma as unknown as { product: ProductDelegate }).product;
+        const products = await productDb.findMany({ select: { id: true, costPrice: true } });
+        costMap = new Map(products.map((p) => [p.id, p.costPrice]));
+      }
+    } catch { orders = []; expenses = []; items = []; costMap = new Map(); }
+  }
+
+  // COGS for a set of order ids: sum of (product buying price x quantity).
+  // Items whose product has no buying price set are counted separately.
+  function cogsFor(orderIds: Set<string>): { cogs: number; missing: number } {
+    let cogs = 0; let missing = 0;
+    for (const it of items) {
+      if (!orderIds.has(it.orderId)) continue;
+      const cost = it.productId ? costMap.get(it.productId) : null;
+      if (cost === null || cost === undefined) { missing += 1; continue; }
+      cogs += cost * it.quantity;
+    }
+    return { cogs, missing };
   }
 
   const now = new Date();
@@ -76,7 +104,9 @@ async function AccountsContent({ searchParams }: Props) {
   const pExpenses = expenses.filter((e) => inPeriod(new Date(e.expenseDate)));
   const revenue = pOrders.reduce((s, o) => s + o.total, 0);
   const expenseTotal = pExpenses.reduce((s, e) => s + e.amount, 0);
-  const net = revenue - expenseTotal;
+  const { cogs, missing } = cogsFor(new Set(pOrders.map((o) => o.id)));
+  const gross = revenue - cogs;
+  const net = gross - expenseTotal;
 
   const byCategory = CATEGORIES.map((c) => ({
     label: c.label,
@@ -90,9 +120,11 @@ async function AccountsContent({ searchParams }: Props) {
     months.push(monthKey(d));
   }
   const monthly = months.map((key) => {
-    const rev = orders.filter((o) => monthKey(new Date(o.createdAt)) === key).reduce((s, o) => s + o.total, 0);
+    const mOrders = orders.filter((o) => monthKey(new Date(o.createdAt)) === key);
+    const rev = mOrders.reduce((s, o) => s + o.total, 0);
+    const mCogs = cogsFor(new Set(mOrders.map((o) => o.id))).cogs;
     const exp = expenses.filter((e) => monthKey(new Date(e.expenseDate)) === key).reduce((s, e) => s + e.amount, 0);
-    return { key, label: monthLabel(key), rev, exp, net: rev - exp };
+    return { key, label: monthLabel(key), rev, cogs: mCogs, gross: rev - mCogs, exp, net: rev - mCogs - exp };
   });
 
   const periodTabs = [
@@ -115,11 +147,21 @@ async function AccountsContent({ searchParams }: Props) {
         </div>
       </div>
 
-      <div className="mt-5 grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
         <div className="rounded-3xl border border-[#e8dcc6] bg-white p-5">
           <p className="text-xs font-bold tracking-wide text-neutral-400">REVENUE (SALES)</p>
           <p className="mt-1 text-2xl font-black text-[#0f2e1d]">{formatBDT(revenue)}</p>
           <p className="text-xs text-neutral-400">{pOrders.length} orders (excl. cancelled)</p>
+        </div>
+        <div className="rounded-3xl border border-[#e8dcc6] bg-white p-5">
+          <p className="text-xs font-bold tracking-wide text-neutral-400">PRODUCT COST (COGS)</p>
+          <p className="mt-1 text-2xl font-black text-[#0f2e1d]">{formatBDT(cogs)}</p>
+          <p className="text-xs text-neutral-400">Buying price × quantity sold</p>
+        </div>
+        <div className="rounded-3xl border border-[#e8dcc6] bg-white p-5">
+          <p className="text-xs font-bold tracking-wide text-neutral-400">GROSS PROFIT</p>
+          <p className={`mt-1 text-2xl font-black ${gross >= 0 ? "text-[#185632]" : "text-red-600"}`}>{formatBDT(gross)}</p>
+          <p className="text-xs text-neutral-400">Revenue − Product Cost</p>
         </div>
         <div className="rounded-3xl border border-[#e8dcc6] bg-white p-5">
           <p className="text-xs font-bold tracking-wide text-neutral-400">TOTAL EXPENSES</p>
@@ -129,14 +171,14 @@ async function AccountsContent({ searchParams }: Props) {
         <div className={`rounded-3xl border p-5 ${net >= 0 ? "border-green-200 bg-green-50" : "border-red-200 bg-red-50"}`}>
           <p className="text-xs font-bold tracking-wide text-neutral-500">{net >= 0 ? "NET PROFIT" : "NET LOSS"}</p>
           <p className={`mt-1 text-2xl font-black ${net >= 0 ? "text-green-700" : "text-red-700"}`}>{formatBDT(Math.abs(net))}</p>
-          <p className="text-xs text-neutral-400">Revenue − Expenses</p>
-        </div>
-        <div className="rounded-3xl border border-[#e8dcc6] bg-white p-5">
-          <p className="text-xs font-bold tracking-wide text-neutral-400">TOP EXPENSE</p>
-          <p className="mt-1 text-2xl font-black text-[#0f2e1d]">{byCategory[0]?.label ?? "—"}</p>
-          <p className="text-xs text-neutral-400">{byCategory[0] ? formatBDT(byCategory[0].total) : "No expenses yet"}</p>
+          <p className="text-xs text-neutral-400">Gross Profit − Expenses</p>
         </div>
       </div>
+      {missing > 0 && (
+        <p className="mt-3 rounded-xl bg-amber-50 px-4 py-2.5 text-sm font-medium text-amber-800">
+          ⚠️ {missing} sold item(s) in this period have no Buying Price set on the product, so their cost is not counted in COGS. Set the Buying Price from Admin → Products → Edit to make the profit exact.
+        </p>
+      )}
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <section className="h-fit rounded-3xl border border-[#e8dcc6] bg-white p-5">
@@ -145,7 +187,8 @@ async function AccountsContent({ searchParams }: Props) {
             <thead>
               <tr className="text-left text-xs tracking-wide text-neutral-400">
                 <th className="py-1.5">MONTH</th><th className="py-1.5 text-right">REVENUE</th>
-                <th className="py-1.5 text-right">EXPENSE</th><th className="py-1.5 text-right">PROFIT</th>
+                <th className="py-1.5 text-right">COST</th><th className="py-1.5 text-right">GROSS</th>
+                <th className="py-1.5 text-right">EXPENSE</th><th className="py-1.5 text-right">NET</th>
               </tr>
             </thead>
             <tbody>
@@ -153,6 +196,8 @@ async function AccountsContent({ searchParams }: Props) {
                 <tr key={m.key} className="border-t border-[#f5ecd7]">
                   <td className="py-2 font-medium">{m.label}</td>
                   <td className="py-2 text-right">{formatBDT(m.rev)}</td>
+                  <td className="py-2 text-right">{formatBDT(m.cogs)}</td>
+                  <td className="py-2 text-right">{formatBDT(m.gross)}</td>
                   <td className="py-2 text-right text-red-600">{formatBDT(m.exp)}</td>
                   <td className={`py-2 text-right font-bold ${m.net >= 0 ? "text-green-700" : "text-red-700"}`}>{formatBDT(m.net)}</td>
                 </tr>
@@ -226,7 +271,7 @@ async function AccountsContent({ searchParams }: Props) {
         </div>
       </div>
 
-      <p className="mt-4 text-xs text-neutral-400">Revenue counts all non-cancelled orders (including delivery charges collected). Product purchase costs should be recorded as expenses to see the true profit.</p>
+      <p className="mt-4 text-xs text-neutral-400">Revenue counts all non-cancelled orders (including delivery charges collected). Product Cost (COGS) uses each product's current Buying Price × quantity sold. Other running costs (courier, packaging, salary…) should be added as expenses.</p>
     </div>
   );
 }

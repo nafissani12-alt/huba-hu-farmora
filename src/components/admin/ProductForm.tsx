@@ -12,6 +12,7 @@ export interface AdminProductData {
   slug: string;
   description: string;
   price: number;
+  costPrice: number | null;
   oldPrice: number | null;
   unit: string;
   image: string;
@@ -50,7 +51,8 @@ export default function ProductForm({ categories, product, createAction, updateA
             {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
         </div>
-        <div><label className={labelCls} htmlFor="price">Price (৳) *</label><input id="price" name="price" type="number" min="0" required defaultValue={product?.price ?? ""} className={inputCls} /></div>
+        <div><label className={labelCls} htmlFor="price">Selling Price (৳) *</label><input id="price" name="price" type="number" min="0" required defaultValue={product?.price ?? ""} className={inputCls} /></div>
+        <div><label className={labelCls} htmlFor="costPrice">Buying / Cost Price (৳)</label><input id="costPrice" name="costPrice" type="number" min="0" defaultValue={product?.costPrice ?? ""} placeholder="Profit hisaber jonno" className={inputCls} /></div>
         <div><label className={labelCls} htmlFor="oldPrice">Old price (৳)</label><input id="oldPrice" name="oldPrice" type="number" min="0" defaultValue={product?.oldPrice ?? ""} className={inputCls} /></div>
         <div><label className={labelCls} htmlFor="unit">Unit *</label><input id="unit" name="unit" placeholder="1 Litre / 500g / 5kg" defaultValue={product?.unit ?? ""} className={inputCls} /></div>
         <div><label className={labelCls} htmlFor="stock">Stock *</label><input id="stock" name="stock" type="number" min="0" required defaultValue={product?.stock ?? 0} className={inputCls} /></div>

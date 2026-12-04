@@ -95,6 +95,7 @@ model Product {
   slug         String   @unique
   description  String
   price        Int // BDT, whole taka — no floating point for money
+  costPrice    Int? // Buying/cost price per unit (BDT) — for margin & profit calculation; null = not set
   oldPrice     Int?
   unit         String // e.g. "1 Litre", "500g"
   image        String
