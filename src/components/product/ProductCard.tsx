@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Star } from "lucide-react";
-import AddToCartButton from "@/components/cart/AddToCartButton";
+import CardBuyRow from "@/components/cart/CardBuyRow";
 import type { Product } from "@/types";
 import { formatBDT } from "@/data/products";
 
@@ -23,7 +23,7 @@ export default function ProductCard({ product }: { product: Product }) {
         <div className="mt-2 flex items-center gap-1 text-sm"><Star className="h-4 w-4 fill-amber-400 text-amber-400" /><span className="font-semibold">{product.rating > 0 ? product.rating.toFixed(1) : "New"}</span><span className="text-neutral-400">({product.reviews} reviews)</span></div>
         <p className="mt-2 line-clamp-2 text-sm text-neutral-600">{product.description}</p>
         <div className="mt-auto pt-4"><div className="flex items-baseline gap-2"><span className="text-xl font-black text-[#185632]">{formatBDT(product.price)}</span>{product.oldPrice && <span className="text-sm text-neutral-400 line-through">{formatBDT(product.oldPrice)}</span>}</div>
-        <div className="mt-3"><AddToCartButton product={product} /></div></div>
+        <div className="mt-3"><CardBuyRow product={product} /></div></div>
       </div>
     </article>
   );
