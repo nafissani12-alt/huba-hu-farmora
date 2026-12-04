@@ -1,4 +1,5 @@
 import { createProductAction, updateProductAction } from "@/app/admin/actions";
+import ImageUpload from "./ImageUpload";
 
 export interface AdminCategoryOption {
   id: string;
@@ -56,7 +57,7 @@ export default function ProductForm({ categories, product, createAction, updateA
         <div><label className={labelCls} htmlFor="oldPrice">Old price (৳)</label><input id="oldPrice" name="oldPrice" type="number" min="0" defaultValue={product?.oldPrice ?? ""} className={inputCls} /></div>
         <div><label className={labelCls} htmlFor="unit">Unit *</label><input id="unit" name="unit" placeholder="1 Litre / 500g / 5kg" defaultValue={product?.unit ?? ""} className={inputCls} /></div>
         <div><label className={labelCls} htmlFor="stock">Stock *</label><input id="stock" name="stock" type="number" min="0" required defaultValue={product?.stock ?? 0} className={inputCls} /></div>
-        <div><label className={labelCls} htmlFor="image">Image path</label><input id="image" name="image" placeholder="/products/mustard-oil.jpg" defaultValue={product?.image ?? ""} className={inputCls} /></div>
+        <div><span className={labelCls}>Product photo</span><div className="mt-1"><ImageUpload defaultValue={product?.image ?? ""} /></div></div>
         <div><label className={labelCls} htmlFor="origin">Origin</label><input id="origin" name="origin" placeholder="Pabna" defaultValue={product?.origin ?? ""} className={inputCls} /></div>
         <div><label className={labelCls} htmlFor="badge">Badge</label><input id="badge" name="badge" placeholder="Bestseller" defaultValue={product?.badge ?? ""} className={inputCls} /></div>
       </div>
