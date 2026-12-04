@@ -52,6 +52,7 @@ async function DetailContent({ params }: Props) {
       <Link href="/admin/orders" className="text-sm font-semibold text-[#185632]">← All Orders</Link>
       <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-black text-[#0f2e1d]">{order.orderNumber}</h1>
+        <Link href={`/print/orders/${order.id}`} target="_blank" className="rounded-full border-2 border-[#185632] px-4 py-2 text-sm font-bold text-[#185632] hover:bg-[#185632] hover:text-white">🖨 Delivery Slip / PDF</Link>
         <form action={updateOrderStatusAction} className="flex items-center gap-2">
           <input type="hidden" name="id" value={order.id} />
           <select name="status" defaultValue={order.status} className="rounded-lg border border-[#e8dcc6] bg-white px-2.5 py-2 text-sm font-semibold" aria-label="Order status">
