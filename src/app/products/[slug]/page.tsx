@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Star, Truck, ShieldCheck } from "lucide-react";
-import AddToCartButton from "@/components/cart/AddToCartButton";
+import BuySection from "@/components/cart/BuySection";
 import { getProductBySlug } from "@/lib/products";
 import { formatBDT } from "@/data/products";
 
@@ -55,15 +55,18 @@ async function ProductDetailsContent({ params }: Props) {
           </div>
           <p className="mt-4 leading-7 text-neutral-600">{product.description}</p>
 
-          <div className="mt-6 flex items-baseline gap-3">
+          <div className="mt-6 flex flex-wrap items-center gap-3">
             <span className="text-4xl font-black text-[#185632]">{formatBDT(product.price)}</span>
             {product.oldPrice && <span className="text-xl text-neutral-400 line-through">{formatBDT(product.oldPrice)}</span>}
+            {product.oldPrice && product.oldPrice > product.price && (
+              <span className="rounded-full bg-[#84cc16] px-3 py-1 text-sm font-bold text-white">Save {formatBDT(product.oldPrice - product.price)}</span>
+            )}
           </div>
           <p className={`mt-2 text-sm font-semibold ${out ? "text-red-600" : "text-green-700"}`}>
             {out ? "Out of stock" : `In stock (${product.stock} available)`}
           </p>
 
-          <div className="mt-6 max-w-md"><AddToCartButton product={product} large /></div>
+          <div className="mt-6 max-w-md"><BuySection product={product} /></div>
 
           <div className="mt-8 grid max-w-md grid-cols-2 gap-3 text-sm">
             <p className="flex items-center gap-2 rounded-xl bg-[#fdf8ee] p-3"><Truck className="h-5 w-5 text-[#185632]" /> Dhaka ৳60 / Outside ৳120</p>
