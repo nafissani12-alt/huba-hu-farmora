@@ -44,7 +44,7 @@ function mapCategory(c: DbCategory): Category {
     nameBn: c.nameBn ?? "",
     slug: c.slug,
     description: c.description ?? "",
-    image: c.image ?? "",
+    image: c.image || "/products/sundarbans-honey.jpg",
     productCount: c._count.products,
     icon: "🌿",
   };

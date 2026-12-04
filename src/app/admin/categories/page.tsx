@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { createCategoryAction, toggleCategoryActiveAction } from "../actions";
+import ImageUpload from "@/components/admin/ImageUpload";
 
 interface CategoryRow { id: string; name: string; nameBn: string | null; slug: string; isActive: boolean; _count: { products: number } }
 
@@ -45,7 +46,7 @@ export default async function AdminCategoriesPage() {
           <div><label className="text-sm font-semibold" htmlFor="nameBn">Bengali name</label><input id="nameBn" name="nameBn" className={inputCls} /></div>
           <div><label className="text-sm font-semibold" htmlFor="slug">Slug</label><input id="slug" name="slug" placeholder="auto from name" className={inputCls} /></div>
           <div><label className="text-sm font-semibold" htmlFor="description">Description</label><textarea id="description" name="description" rows={2} className={inputCls} /></div>
-          <div><label className="text-sm font-semibold" htmlFor="image">Image path</label><input id="image" name="image" placeholder="/products/honey.jpg" className={inputCls} /></div>
+          <div><span className="text-sm font-semibold">Category photo</span><div className="mt-1"><ImageUpload /></div></div>
           <button className="w-full rounded-full bg-[#185632] py-2.5 font-bold text-white hover:bg-[#0f2e1d]">Add Category</button>
         </form>
       </div>
